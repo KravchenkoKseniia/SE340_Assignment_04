@@ -1,0 +1,132 @@
+REDIS ASSIGNMENT - E-commerce Cache Layer
+
+# TASK 1: STRING OPERATIONS
+
+SET product:1:name "Wireless Mouse"
+OK
+SET product:1:price 15
+OK
+SET product:1:category "Electronics"
+OK
+GET product:1:name
+"Wireless Mouse"
+GET product:1:price
+"15"
+GET product:1:category
+"Electronics"
+
+
+# TASK 2: HASH OPERATIONS
+
+HSET product:2 name "Mechanical Keyboard" price 75 category "Electronics" stock 40
+(integer) 4
+HGETALL product:2
+1) "name"
+2) "Mechanical Keyboard"
+3) "price"
+4) "75"
+5) "category"
+6) "Electronics"
+7) "stock"
+8) "40"
+HGET product:2 name
+"Mechanical Keyboard"
+HMGET product:2 name stock
+1) "Mechanical Keyboard"
+2) "40"
+
+
+# TASK 3: LIST OPERATIONS
+
+RPUSH recent_orders 01 02 03 04 05 06 07 08 09 10
+(integer) 10
+LRANGE recent_orders 0 -1
+ 1) "01"
+ 2) "02"
+ 3) "03"
+ 4) "04"
+ 5) "05"
+ 6) "06"
+ 7) "07"
+ 8) "08"
+ 9) "09"
+10) "10"
+LRANGE recent_orders -3 -1
+1) "08"
+2) "09"
+3) "10"
+
+
+# TASK 4: SET OPERATIONS
+
+SADD product_tags wireless gaming ergonomic bluetooth rgb usb portable durable
+(integer) 8
+SADD product_tags wireless gaming ergonomic bluetooth rgb usb portable durable
+(integer) 0
+SMEMBERS product_tags
+1) "wireless"
+2) "gaming"
+3) "ergonomic"
+4) "bluetooth"
+5) "rgb"
+6) "usb"
+7) "portable"
+8) "durable"
+SISMEMBER product_tags gaming
+(integer) 1
+SISMEMBER product_tags rgb
+(integer) 1
+SISMEMBER product_tags smth
+(integer) 0
+
+
+# TASK 5: EXPIRATION (TTL)
+
+SET featured_product "Wireless Mouse"
+OK
+EXPIRE featured_product 60
+(integer) 1
+TTL featured_product
+(integer) 53
+GET featured_product
+"Wireless Mouse"
+TTL featured_product
+(integer) -2
+GET featured_product
+(nil)
+
+
+# TASK 6: CACHE SIMULATION
+
+SET cache:product:1001 "{\"id\":1001,\"name\":\"Gaming Headset\",\"price\":89,\"stock\":15}" EX 120
+OK
+GET cache:product:1001
+"{\"id\":1001,\"name\":\"Gaming Headset\",\"price\":89,\"stock\":15}"
+TTL cache:product:1001
+(integer) 108
+
+
+# BONUS: LEADERBOARD WITH A SORTED SET
+
+ZADD sales_leaderboard 320 "Wireless Mouse" 500 "Gaming Headset" 150 "USB Cable" 890 "Mechanical Keyboard" 240 "Webcam"
+(integer) 5
+ZREVRANGE sales_leaderboard 0 -1 WITHSCORES
+ 1) "Mechanical Keyboard"
+ 2) "890"
+ 3) "Gaming Headset"
+ 4) "500"
+ 5) "Wireless Mouse"
+ 6) "320"
+ 7) "Webcam"
+ 8) "240"
+ 9) "USB Cable"
+10) "150"
+ZREVRANGE sales_leaderboard 0 0 WITHSCORES
+1) "Mechanical Keyboard"
+2) "890"
+ZCARD sales_leaderboard
+(integer) 5
+ZSCORE sales_leaderboard "Gaming Headset"
+"500"
+ZREVRANK sales_leaderboard "Wireless Mouse"
+(integer) 2
